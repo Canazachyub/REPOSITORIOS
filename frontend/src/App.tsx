@@ -9,7 +9,7 @@ import SearchPage from './pages/SearchPage'
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename="/REPOSITORIOS">
       <AppProvider>
         <div className="min-h-screen bg-gray-50">
           <Navbar />
