@@ -82,6 +82,7 @@ export default function ProjectDetailPage() {
   }
 
   async function handleDeleteProject() {
+    if (!proyecto) return
     if (confirm('Estas seguro de eliminar este proyecto y todos sus enlaces?')) {
       await removeProyecto(proyecto.id)
       navigate('/projects')

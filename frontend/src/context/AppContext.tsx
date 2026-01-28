@@ -1,4 +1,5 @@
-import { createContext, useContext, useReducer, useCallback, useEffect, ReactNode } from 'react'
+import { createContext, useContext, useReducer, useCallback, useEffect } from 'react'
+import type { ReactNode } from 'react'
 import type { Proyecto, ProjectLink, Categoria, Bookmark } from '../types'
 import * as api from '../services/api'
 
