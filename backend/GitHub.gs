@@ -17,7 +17,7 @@ function syncGitHubRepos() {
   // /user/repos (con token) devuelve publicos + privados
   // /users/{name}/repos (sin token) solo devuelve publicos
   var url = token
-    ? 'https://api.github.com/user/repos?per_page=100&sort=updated&type=all&affiliation=owner'
+    ? 'https://api.github.com/user/repos?per_page=100&sort=updated&affiliation=owner'
     : 'https://api.github.com/users/' + GITHUB_USERNAME + '/repos?per_page=100&sort=updated';
   var response = UrlFetchApp.fetch(url, {
     headers: headers,
