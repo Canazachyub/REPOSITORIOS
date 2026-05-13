@@ -1,20 +1,41 @@
 /**
  * Sincronizacion con GitHub
  * Usuario fijo: Canazachyub
+ * Token: guardar en Proyecto > Propiedades del script > GITHUB_TOKEN
  */
 
 var GITHUB_USERNAME = 'Canazachyub';
 
 function syncGitHubRepos() {
+  var token = PropertiesService.getScriptProperties().getProperty('GITHUB_TOKEN');
+  var headers = { 'Accept': 'application/vnd.github.v3+json' };
+  if (token) {
+    headers['Authorization'] = 'token ' + token;
+  }
+
   // 1. Fetch repos from GitHub API
-  var url = 'https://api.github.com/users/' + GITHUB_USERNAME + '/repos?per_page=100&sort=updated';
+  // /user/repos (con token) devuelve publicos + privados
+  // /users/{name}/repos (sin token) solo devuelve publicos
+  var url = token
+    ? 'https://api.github.com/user/repos?per_page=100&sort=updated&type=all&affiliation=owner'
+    : 'https://api.github.com/users/' + GITHUB_USERNAME + '/repos?per_page=100&sort=updated';
   var response = UrlFetchApp.fetch(url, {
-    headers: { 'Accept': 'application/vnd.github.v3+json' },
+    headers: headers,
     muteHttpExceptions: true
   });
 
-  if (response.getResponseCode() !== 200) {
-    throw new Error('Error al conectar con GitHub API: ' + response.getResponseCode());
+  var code = response.getResponseCode();
+  if (code === 401) {
+    throw new Error('GitHub API: token invalido o expirado. Revisa la propiedad GITHUB_TOKEN en el script.');
+  }
+  if (code === 403) {
+    throw new Error('GitHub API: rate limit excedido (60 req/hora sin token). Agrega un Personal Access Token en las propiedades del script.');
+  }
+  if (code === 404) {
+    throw new Error('GitHub API: usuario "' + GITHUB_USERNAME + '" no encontrado.');
+  }
+  if (code !== 200) {
+    throw new Error('Error al conectar con GitHub API: HTTP ' + code + ' - ' + response.getContentText());
   }
 
   var repos = JSON.parse(response.getContentText());

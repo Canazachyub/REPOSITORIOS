@@ -187,8 +187,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [])
 
   useEffect(() => {
-    refresh().then(() => syncGitHub())
-  }, [refresh, syncGitHub])
+    refresh()
+  }, [refresh])
 
   const toggleFavorito = useCallback(async (id: string) => {
     const bookmark = state.bookmarks.find(b => b.id === id)
