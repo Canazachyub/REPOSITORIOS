@@ -13,7 +13,7 @@ Frontend (React + TS + Vite)  -->  Backend (Google Apps Script)  -->  Google She
 - **Frontend:** React 19, TypeScript, Vite, Tailwind CSS v4, React Router, lucide-react
 - **Backend:** Google Apps Script (REST API via doGet/doPost)
 - **Base de datos:** Google Sheets (`1HRcLDijPdyd2p9-KaFHIHK_bE_yQF00Ovne0AAIa3TI`)
-- **GitHub Sync:** Auto-importa repos de `Canazachyub` al cargar la app
+- **GitHub Sync:** Sincronizacion manual de repos de `Canazachyub` (publicos + privados con token)
 
 ---
 
@@ -175,12 +175,24 @@ BASE_URL: https://script.google.com/macros/s/{DEPLOY_ID}/exec
 
 ## GitHub Sync
 
-La app sincroniza automaticamente los repositorios publicos de `github.com/Canazachyub`:
+Sincroniza repositorios de `github.com/Canazachyub` contra la hoja `proyectos`:
 
-- **Auto-sync:** Se ejecuta al cargar la app
-- **Manual:** Boton "Sync GitHub" en Dashboard y Proyectos
+- **Trigger:** Solo manual con el boton "Sync GitHub" (no se ejecuta al cargar para no agotar el rate limit)
 - **Logica:** Solo agrega repos nuevos (compara `html_url` con `github_url` existentes)
 - **Resultado:** Muestra notificacion con cantidad de repos sincronizados
+- **Con token:** Usa `/user/repos?affiliation=owner` → incluye repos privados (actualmente 41 repos)
+- **Sin token:** Usa `/users/Canazachyub/repos` → solo repos publicos
+
+### Configurar token de GitHub
+
+El token se guarda como propiedad del script (nunca en el codigo):
+
+1. Abrir el proyecto en [script.google.com](https://script.google.com)
+2. Configuracion (engranaje) → **Propiedades del script**
+3. Agregar propiedad: `GITHUB_TOKEN` = token con scope `repo`
+4. El token debe empezar con `ghp_`
+
+> Sin token la API de GitHub limita a 60 requests/hora. Con token sube a 5000/hora.
 
 ---
 
@@ -203,6 +215,13 @@ npm run build      # Build para produccion
 4. Ejecutar la accion `setup` para crear las hojas en el Google Sheet
 5. Deployar como Web App (acceso: "Cualquier persona")
 6. Copiar la URL del deploy y actualizar `BASE_URL` en `frontend/src/services/api.ts`
+
+**URLs actuales del proyecto:**
+- Deploy de Apps Script: `https://script.google.com/macros/s/AKfycbyAhhaDY4XSygfHXmLm1h1eJG194iS10zPtNSJHFfV2ob28yaAfSIs3SSP5-H-hyzWh/exec`
+- Google Sheet: `https://docs.google.com/spreadsheets/d/1HRcLDijPdyd2p9-KaFHIHK_bE_yQF00Ovne0AAIa3TI`
+- App en produccion: `https://canazachyub.github.io/REPOSITORIOS`
+
+**Al actualizar el codigo del backend**, siempre redesplegar en Apps Script con una **nueva version** (no la misma), de lo contrario los cambios no tienen efecto.
 
 ### Scopes requeridos (appsscript.json)
 
@@ -244,3 +263,4 @@ npm run build      # Build para produccion
 | Backend | Google Apps Script |
 | Base de datos | Google Sheets |
 | API externa | GitHub REST API |
+| Deploy frontend | GitHub Pages (CI via `.github/workflows/deploy.yml`) |
